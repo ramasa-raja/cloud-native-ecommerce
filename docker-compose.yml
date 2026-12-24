@@ -1,12 +1,18 @@
 services:
   user-service:
-    image: ecommerce-user-service:v2
+    image: ecommerce-user-service:v3
     container_name: ecommerce-user
     ports:
       - "3000:3000"
     networks:
       - my-network
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:3000/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
 
   product-service:
     image: ecommerce-product:v3
@@ -24,11 +30,13 @@ services:
       start_period: 5s
 
   frontend:
-    image: ecommerce-frontend:v2
+    image: ecommerce-frontend:v3
     container_name: frontend-container
     ports:
       - "80:8080"
     depends_on:
+      user-service:
+        condition: service_healthy
       product-service:
         condition: service_healthy
     networks:
