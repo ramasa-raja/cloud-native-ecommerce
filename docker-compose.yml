@@ -29,6 +29,21 @@ services:
       retries: 3
       start_period: 5s
 
+  order-service:
+    image: ecommerce-order-service:v1
+    container_name: ecommerce-order
+    ports:
+      - "3002:3002"
+    networks:
+      - my-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:3002/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+
   frontend:
     image: ecommerce-frontend:v3
     container_name: frontend-container
@@ -38,6 +53,8 @@ services:
       user-service:
         condition: service_healthy
       product-service:
+        condition: service_healthy
+      order-service:
         condition: service_healthy
     networks:
       - my-network

@@ -17,6 +17,8 @@ jobs:
             image: ecommerce-product
           - name: user-service
             image: ecommerce-user-service
+          - name: order-service
+            image: ecommerce-order-service
           - name: frontend
             image: ecommerce-frontend
 
