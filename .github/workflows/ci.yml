@@ -1,0 +1,39 @@
+name: Cloud-Native E-Commerce CI/CD Security Pipeline
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-scan:
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        service:
+          - name: product-service
+            image: ecommerce-product
+          - name: user-service
+            image: ecommerce-user-service
+          - name: frontend
+            image: ecommerce-frontend
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Build Docker image (${{ matrix.service.name }})
+        run: docker build -t ${{ matrix.service.image }}:${{ github.sha }} ./${{ matrix.service.name }}
+
+      - name: Run Trivy vulnerability scanner (Security Gate)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: ${{ matrix.service.image }}:${{ github.sha }}
+          format: 'table'
+          exit-code: '1'
+          ignore-unfixed: true
+          vuln-type: 'os,library'
+          severity: 'CRITICAL'
+          trivyignores: '.trivyignore'

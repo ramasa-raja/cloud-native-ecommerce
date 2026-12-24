@@ -1,0 +1,4 @@
+# CVE-2026-137199 (cross-spawn 7.0.6 in product-service)
+# Reason: Affects Windows batch file spawning only; container runs on Linux (Alpine 3.25.1).
+# Owner: DevOps / Platform Team | Re-review: 2027-01-31
+CVE-2026-137199 exp:2027-01-31

@@ -1,0 +1,40 @@
+services:
+  user-service:
+    image: ecommerce-user-service:v2
+    container_name: ecommerce-user
+    ports:
+      - "3000:3000"
+    networks:
+      - my-network
+    restart: unless-stopped
+
+  product-service:
+    image: ecommerce-product:v3
+    container_name: ecommerce-product
+    ports:
+      - "3001:3001"
+    networks:
+      - my-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3001/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+
+  frontend:
+    image: ecommerce-frontend:v2
+    container_name: frontend-container
+    ports:
+      - "80:8080"
+    depends_on:
+      product-service:
+        condition: service_healthy
+    networks:
+      - my-network
+    restart: unless-stopped
+
+networks:
+  my-network:
+    driver: bridge
