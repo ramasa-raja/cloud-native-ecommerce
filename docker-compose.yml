@@ -44,6 +44,21 @@ services:
       retries: 3
       start_period: 5s
 
+  payment-service:
+    image: ecommerce-payment-service:v1
+    container_name: ecommerce-payment
+    ports:
+      - "3003:3003"
+    networks:
+      - my-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:3003/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+
   frontend:
     image: ecommerce-frontend:v3
     container_name: frontend-container
@@ -55,6 +70,8 @@ services:
       product-service:
         condition: service_healthy
       order-service:
+        condition: service_healthy
+      payment-service:
         condition: service_healthy
     networks:
       - my-network

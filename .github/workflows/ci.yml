@@ -19,6 +19,8 @@ jobs:
             image: ecommerce-user-service
           - name: order-service
             image: ecommerce-order-service
+          - name: payment-service
+            image: ecommerce-payment-service
           - name: frontend
             image: ecommerce-frontend
 
@@ -38,4 +40,3 @@ jobs:
           ignore-unfixed: true
           vuln-type: 'os,library'
           severity: 'CRITICAL'
-          trivyignores: '.trivyignore'
